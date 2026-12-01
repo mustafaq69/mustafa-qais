@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شيف الثلاجة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4ee;--card:#fff;--ink:#1f2a1f;--muted:#6b756a;--line:#e4e1d6;
+  --green:#2f7d4a;--green2:#e3f1e6;--orange:#e07a2e;--orange2:#fcecdf;--red:#c2453b;
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141814;--card:#1e241e;--ink:#eef2ec;--muted:#9aa598;--line:#2f382f;--green:#5fbf7d;--green2:#22382a;--orange:#f0a060;--orange2:#3a2b1e;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 90px}
+header{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
+.logo{width:52px;height:52px;border-radius:16px;background:var(--green);display:grid;place-items:center;font-size:28px;flex:none}
+h1{font-size:24px;margin:0;font-weight:800}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px;font:inherit;font-weight:700;cursor:pointer}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:18px;font-weight:800}
+.num{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick label{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 8px;border:2px dashed var(--line);border-radius:16px;cursor:pointer;font-weight:700;text-align:center}
+.pick label:hover{border-color:var(--green)}
+.pick .ic{font-size:30px}
+.pick input{display:none}
+.thumbs{display:flex;gap:10px;overflow-x:auto;margin-top:12px;padding:8px 8px 4px}
+.thumb{position:relative;flex:none}
+.thumb img{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block}
+.thumb button{position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:14px;cursor:pointer;line-height:1}
+.btn{width:100%;border:none;border-radius:14px;padding:14px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;background:var(--green);color:#fff;margin-top:12px}
+.btn.alt{background:var(--orange)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--green2);border-radius:999px;padding:6px 12px;font-weight:600}
+.chip small{color:var(--muted);font-weight:400}
+.chip button{border:none;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0;line-height:1}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input,select{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit}
+.add button{border:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer}
+.prefs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.prefs label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px}
+.empty{color:var(--muted);font-size:14px;margin:0}
+.status{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;margin-top:12px}
+.spin{width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:s 1s linear infinite;flex:none}
+@keyframes s{to{transform:rotate(360deg)}}
+.err{background:#fbe5e2;color:#8a2a22;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:14px}
+.recipe{padding:0;overflow:hidden}
+.rhead{padding:16px 16px 10px}
+.rtitle{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.rtitle h3{margin:0;font-size:20px;font-weight:800}
+.emoji{font-size:34px;line-height:1}
+.desc{color:var(--muted);margin:4px 0 10px;font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+.kcal{display:flex;align-items:baseline;gap:6px;margin:12px 0 6px}
+.kcal b{font-size:28px;color:var(--orange);font-weight:800}
+.kcal span{color:var(--muted);font-size:13px}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mac{background:var(--bg);border-radius:12px;padding:8px;text-align:center}
+.mac b{display:block;font-size:17px}
+.mac span{font-size:12px;color:var(--muted)}
+.miss{background:var(--orange2);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
+details{border-top:1px solid var(--line)}
+summary{padding:12px 16px;font-weight:800;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"▾";color:var(--muted)}
+details[open] summary::after{content:"▴"}
+.dbody{padding:0 16px 14px}
+.dbody ul{margin:0;padding-inline-start:20px}
+.dbody ol{margin:0;padding-inline-start:22px}
+.dbody li{margin-bottom:6px}
+.tip{background:var(--green2);border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}
+.ract{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.ract a,.ract button{flex:1;min-width:90px;text-align:center;text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ract button.saved{background:var(--orange);color:#fff;border-color:var(--orange)}
+.note{color:var(--muted);font-size:12px;text-align:center;margin-top:6px}
+.hidden{display:none!important}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.field input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit}
+.help ol{margin:0 0 8px;padding-inline-start:22px}
+.help a,.srcs a{color:var(--green);font-weight:700}
+.srcs{margin:0;padding-inline-start:20px;font-size:14px}
+.wrap{padding-top:max(16px,env(safe-area-inset-top))}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🥕</div>
+    <div>
+      <h1>شيف الثلاجة</h1>
+      <p class="sub">صوّر ما عندك واحصل على وصفات مع السعرات وطريقة العمل</p>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="main">🍳 اقتراح وصفات</button>
+    <button class="tab" data-tab="fav">⭐ المحفوظة <span id="favCount"></span></button>
+    <button class="tab" data-tab="set" style="flex:0 0 auto;padding:9px 14px">⚙️</button>
+  </div>
+
+  <div id="mainView">
+    <div class="err hidden" id="keyWarn" style="margin:0 0 14px">لتشغيل التطبيق أضف مفتاح API مجانيًا من تبويب ⚙️ الإعدادات.</div>
+    <div class="card">
+      <p class="step"><span class="num">1</span>صوّر الخضراوات والثلاجة</p>
+      <div class="pick">
+        <label><span class="ic">📷</span>التقط صورة<input id="cam" type="file" accept="image/*" capture="environment"></label>
+        <label><span class="ic">🖼️</span>من المعرض<input id="gal" type="file" accept="image/*" multiple></label>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+      <button class="btn" id="detectBtn" disabled>🔍 تعرّف على المكوّنات</button>
+      <div id="detectStatus"></div>
+    </div>
+
+    <div class="card">
+      <p class="step"><span class="num">2</span>المكوّنات المتوفرة</p>
+      <div class="chips" id="chips"></div>
+      <p class="empty" id="chipsEmpty">لا توجد مكوّنات بعد. صوّر أو أضف يدويًا.</p>
+      <form class="add" id="addForm">
+        <input id="addInput" placeholder="أضف مكوّنًا (مثل: بيض، رز، دجاج)">
+        <button type="submit">إضافة</button>
+      </form>
+      <label class="check"><input type="checkbox" id="basics" checked> عندي الأساسيات (ملح، زيت، بهارات، بصل، ثوم)</label>
+      <div class="prefs">
+        <label>عدد الأشخاص
+          <select id="servings"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select>
+        </label>
+        <label>الهدف الغذائي
+          <select id="goal">
+            <option value="متوازن">متوازن</option>
+            <option value="قليل السعرات للتنحيف">قليل السعرات</option>
+            <option value="عالي البروتين">عالي البروتين</option>
+            <option value="نباتي بالكامل">نباتي</option>
+          </select>
+        </label>
+        <label>وقت التحضير
+          <select id="time">
+            <option value="أي وقت">أي وقت</option>
+            <option value="أقل من 20 دقيقة">سريع (أقل من 20 د)</option>
+            <option value="أقل من 45 دقيقة">أقل من 45 د</option>
+          </select>
+        </label>
+        <label>المطبخ
+          <select id="cuisine">
+            <option value="عراقي وعربي منزلي">عراقي / عربي</option>
+            <option value="أي مطبخ">أي مطبخ</option>
+            <option value="عالمي (إيطالي، آسيوي، مكسيكي...)">عالمي</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn alt" id="suggestBtn" disabled>✨ اقترح أكلات</button>
+      <div id="suggestStatus"></div>
+    </div>
+
+    <div id="results"></div>
+  </div>
+
+  <div id="favView" class="hidden"></div>
+
+  <div id="setView" class="hidden">
+    <div class="card">
+      <p class="step">⚙️ إعدادات الذكاء الاصطناعي</p>
+      <div class="field"><span>المزوّد</span>
+        <select id="sProvider">
+          <option value="gemini">Google Gemini (فيه بحث جوجل + خطة مجانية)</option>
+          <option value="claude">Anthropic Claude (بحث ويب، مدفوع)</option>
+        </select>
+      </div>
+      <div class="field"><span>مفتاح API</span>
+        <input id="sKey" type="password" autocomplete="off" placeholder="الصق المفتاح هنا">
+      </div>
+      <div class="field" id="gModelRow"><span>نموذج Gemini</span><input id="sGModel" dir="ltr"></div>
+      <div class="field hidden" id="cModelRow"><span>نموذج Claude</span><input id="sCModel" dir="ltr"></div>
+      <label class="check"><input type="checkbox" id="sSearch"> البحث في الويب عند اقتراح الوصفات</label>
+      <button class="btn" id="sSave">حفظ</button>
+      <div id="setStatus"></div>
+    </div>
+    <div class="card help">
+      <p class="step">🔑 كيف أحصل على مفتاح Gemini مجاني؟</p>
+      <ol>
+        <li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وسجّل دخولك بحساب جوجل.</li>
+        <li>اضغط <b>Create API key</b> ثم انسخ المفتاح.</li>
+        <li>الصقه في الحقل أعلاه واضغط حفظ.</li>
+      </ol>
+      <p class="empty">يُحفظ المفتاح على هاتفك فقط ويُرسل مباشرة إلى Google أو Anthropic.</p>
+    </div>
+  </div>
+
+  <p class="note">السعرات تقديرية لكل حصة. يحتاج التطبيق اتصالًا بالإنترنت.</p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,props,...kids){const n=document.createElement(tag);if(props)for(const k in props){if(k==='class')n.className=props[k];else if(k==='text')n.textContent=props[k];else if(k.startsWith('on'))n.addEventListener(k.slice(2),props[k]);else n.setAttribute(k,props[k]);}for(const c of kids){if(c==null)continue;n.append(c.nodeType?c:String(c));}return n;}
+
+const photos=[]; // {blob,url}
+let ingredients=[]; // {name,qty}
+
+/* ---------- storage ---------- */
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let favs=load('fc_favs',[]);
+ingredients=load('fc_ings',[]);
+let settings=Object.assign({provider:'gemini',key:'',gModel:'gemini-flash-latest',cModel:'claude-sonnet-5-5',search:true},load('fc_settings',{}));
+const hasKey=()=>!!(settings.key&&settings.key.trim());
+const imagesOK=true;
+
+/* ---------- AI (Gemini with Google Search, or Claude with web search) ---------- */
+function blobToB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
+class ApiError extends Error{constructor(code,msg){super(msg);this.code=code}}
+async function ai(prompt,images=[],webSearch=false){
+  if(!hasKey())throw new ApiError('no_key','');
+  const imgs=await Promise.all(images.map(blobToB64));
+  let res,data;
+  if(settings.provider==='gemini'){
+    const parts=[{text:prompt},...imgs.map(d=>({inline_data:{mime_type:'image/jpeg',data:d}}))];
+    const body={contents:[{role:'user',parts}]};
+    if(webSearch)body.tools=[{google_search:{}}];
+    res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(settings.gModel.trim())}:generateContent`,
+      {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':settings.key.trim()},body:JSON.stringify(body)});
+    data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new ApiError(res.status,(data.error&&data.error.message)||'');
+    const cand=(data.candidates||[])[0]||{};
+    const text=((cand.content&&cand.content.parts)||[]).map(p=>p.text||'').join('');
+    const sources=((cand.groundingMetadata&&cand.groundingMetadata.groundingChunks)||[]).map(c=>c.web).filter(Boolean).map(w=>({url:w.uri,title:w.title||w.domain||w.uri}));
+    return {text,sources};
+  }else{
+    const content=[...imgs.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}})),{type:'text',text:prompt}];
+    const body={model:settings.cModel.trim(),max_tokens:8000,messages:[{role:'user',content}]};
+    if(webSearch)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:4}];
+    res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':settings.key.trim(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+    data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new ApiError(res.status,(data.error&&data.error.message)||'');
+    const blocks=data.content||[];
+    const text=blocks.filter(b=>b.type==='text').map(b=>b.text).join('');
+    const sources=[];
+    blocks.forEach(b=>(b.citations||[]).forEach(c=>{if(c.url)sources.push({url:c.url,title:c.title||c.url})}));
+    return {text,sources};
+  }
+}
+
+function setStatus(id,kind,msg){
+  const box=$(id);box.textContent='';
+  if(kind==='load')box.append(el('div',{class:'status'},el('div',{class:'spin'}),el('span',{text:msg})));
+  else if(kind==='err')box.append(el('div',{class:'err',text:msg}));
+}
+function parseJSON(t){
+  t=String(t||'').replace(/```json|```/g,'');
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0||b<a)throw new Error('bad');
+  return JSON.parse(t.slice(a,b+1));
+}
+function errMsg(e){
+  const c=e&&e.code;
+  if(c==='no_key')return 'أدخل مفتاح API أولًا من تبويب ⚙️ الإعدادات.';
+  if(c===400||c===401||c===403)return 'المفتاح أو اسم النموذج غير صحيح. راجع ⚙️ الإعدادات.'+(e.message?' ('+e.message+')':'');
+  if(c===404)return 'اسم النموذج غير موجود. راجع ⚙️ الإعدادات.';
+  if(c===429)return 'تجاوزت حد الطلبات المجاني مؤقتًا، انتظر دقيقة ثم حاول.';
+  if(!navigator.onLine||(e instanceof TypeError))return 'تحقق من اتصال الإنترنت ثم حاول مجددًا.';
+  if(e&&e.message==='bad')return 'الرد لم يكن بالشكل المتوقع، حاول مرة أخرى.';
+  return 'حدث خطأ، حاول مرة أخرى.'+(e&&e.message?' ('+e.message+')':'');
+}
+
+/* open external links in the phone's browser (Android WebView ignores target=_blank) */
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[target="_blank"]');
+  if(a&&/^https:\/\//.test(a.href)){e.preventDefault();window.location.href=a.href;}
+});
+
+/* ---------- photos ---------- */
+async function shrink(file){
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});
+  const m=1100,s=Math.min(1,m/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(img.src);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));
+}
+async function addFiles(files){
+  for(const f of files){
+    if(photos.length>=6)break;
+    try{const b=await shrink(f);photos.push({blob:b,url:URL.createObjectURL(b)})}catch(e){}
+  }
+  refresh();
+}
+$('cam').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('gal').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+
+/* ---------- detect ---------- */
+$('detectBtn').onclick=async()=>{
+  if(!photos.length)return;
+  if(!hasKey()){setStatus('detectStatus','err',errMsg({code:'no_key'}));return;}
+  $('detectBtn').disabled=true;
+  setStatus('detectStatus','load','جاري التعرّف على المكوّنات في الصور...');
+  try{
+    const prompt=`أنت خبير طعام. انظر إلى الصور المرفقة (خضراوات، فواكه، محتويات ثلاجة أو مطبخ) واستخرج كل المكوّنات الغذائية التي تراها بوضوح.
+أعد JSON فقط بدون أي نص آخر بهذا الشكل:
+{"ingredients":[{"name":"اسم المكوّن بالعربية","qty":"كمية تقريبية مثل 3 حبات أو نصف كيلو"}]}
+- لا تكرر المكوّنات.
+- تجاهل ما ليس طعامًا.
+- إذا لم تتأكد من شيء فلا تذكره.`;
+    const r=await ai(prompt,photos.map(p=>p.blob),false);
+    const data=parseJSON(r.text);
+    const have=new Set(ingredients.map(i=>i.name));
+    for(const i of (data.ingredients||[])){ if(i&&i.name&&!have.has(i.name)){ingredients.push({name:String(i.name),qty:String(i.qty||'')});have.add(i.name);} }
+    save('fc_ings',ingredients);
+    $('detectStatus').textContent='';
+    if(!(data.ingredients||[]).length)setStatus('detectStatus','err','لم أجد مكوّنات واضحة. جرّب صورة أوضح أو أضفها يدويًا.');
+  }catch(e){setStatus('detectStatus','err',errMsg(e))}
+  refresh();
+};
+
+/* ---------- manual add ---------- */
+$('addForm').onsubmit=e=>{
+  e.preventDefault();
+  const v=$('addInput').value.trim();if(!v)return;
+  v.split(/[،,]/).map(s=>s.trim()).filter(Boolean).forEach(n=>{if(!ingredients.some(i=>i.name===n))ingredients.push({name:n,qty:''})});
+  $('addInput').value='';save('fc_ings',ingredients);refresh();
+};
+
+/* ---------- suggest ---------- */
+$('suggestBtn').onclick=async()=>{
+  if(!ingredients.length)return;
+  if(!hasKey()){setStatus('suggestStatus','err',errMsg({code:'no_key'}));return;}
+  $('suggestBtn').disabled=true;$('results').textContent='';
+  setStatus('suggestStatus','load','أبحث عن أفضل الأكلات لمكوّناتك...');
+  const list=ingredients.map(i=>i.qty?`${i.name} (${i.qty})`:i.name).join('، ');
+  const prompt=`أنت طاهٍ محترف وأخصائي تغذية. المكوّنات المتوفرة عندي: ${list}.
+${$('basics').checked?'متوفر أيضًا: ملح، زيت، بهارات أساسية، بصل، ثوم، ماء.':''}
+عدد الأشخاص: ${$('servings').value}. الهدف الغذائي: ${$('goal').value}. وقت التحضير: ${$('time').value}. المطبخ المفضل: ${$('cuisine').value}.
+
+${settings.search?'ابحث في الويب (جوجل) عن وصفات حقيقية منشورة تناسب هذه المكوّنات، واعتمد عليها في المقادير والخطوات وقيم السعرات.\n':''}اقترح 4 أكلات حقيقية ومعروفة يمكن عملها بشكل أساسي من هذه المكوّنات (يُسمح بمكوّن أو اثنين ناقصين كحد أقصى، واذكرها). احسب السعرات والقيم الغذائية لكل حصة بدقة معقولة بناءً على الكميات.
+أعد JSON فقط بدون أي نص آخر:
+{"recipes":[{
+"name":"اسم الأكلة",
+"emoji":"إيموجي واحد",
+"description":"جملة قصيرة تصف الأكلة",
+"time_min":30,
+"difficulty":"سهل|متوسط|صعب",
+"servings":${$('servings').value},
+"calories_per_serving":450,
+"protein_g":20,"carbs_g":40,"fat_g":15,
+"missing":["مكوّن ناقص إن وجد"],
+"ingredients":["الكمية + المكوّن"],
+"steps":["خطوة مفصلة"],
+"tip":"نصيحة مفيدة"
+}]}
+اكتب كل شيء بالعربية، والخطوات واضحة ومرقمة ضمنيًا (6 إلى 10 خطوات).`;
+  try{
+    const r=await ai(prompt,[],settings.search);
+    const data=parseJSON(r.text);
+    $('suggestStatus').textContent='';
+    renderRecipes($('results'),data.recipes||[]);
+    const seen=new Set(),src=r.sources.filter(s=>/^https:\/\//.test(s.url)&&!seen.has(s.url)&&seen.add(s.url)).slice(0,8);
+    if(src.length)$('results').append(el('div',{class:'card'},el('p',{class:'step',text:'🌐 مصادر من الويب'}),
+      el('ul',{class:'srcs'},...src.map(s=>el('li',null,el('a',{href:s.url,target:'_blank',rel:'noopener',text:s.title}))))));
+    $('results').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){setStatus('suggestStatus','err',errMsg(e))}
+  refresh();
+};
+
+/* ---------- render recipes ---------- */
+function recipeCard(r){
+  const key=r.name;
+  const isFav=()=>favs.some(f=>f.name===key);
+  const favBtn=el('button',{text:isFav()?'⭐ محفوظة':'☆ احفظ'});
+  if(isFav())favBtn.classList.add('saved');
+  favBtn.onclick=()=>{
+    if(isFav())favs=favs.filter(f=>f.name!==key);else favs.unshift(r);
+    save('fc_favs',favs);
+    favBtn.textContent=isFav()?'⭐ محفوظة':'☆ احفظ';favBtn.classList.toggle('saved',isFav());
+    updateFavCount();if(!$('favView').classList.contains('hidden'))renderFavs();
+  };
+  const q=encodeURIComponent('طريقة عمل '+r.name);
+  const miss=(r.missing||[]).filter(Boolean);
+  const num=v=>Number.isFinite(+v)?Math.round(+v):'—';
+  return el('div',{class:'card recipe'},
+    el('div',{class:'rhead'},
+      el('div',{class:'rtitle'},el('h3',{text:r.name||'وصفة'}),el('span',{class:'emoji',text:r.emoji||'🍽️'})),
+      el('p',{class:'desc',text:r.description||''}),
+      el('div',{class:'meta'},
+        el('span',{class:'pill',text:'⏱️ '+num(r.time_min)+' دقيقة'}),
+        el('span',{class:'pill',text:'📊 '+(r.difficulty||'')}),
+        el('span',{class:'pill',text:'👥 '+num(r.servings)+' أشخاص'})),
+      el('div',{class:'kcal'},el('b',{text:num(r.calories_per_serving)}),el('span',{text:'سعرة حرارية / للحصة'})),
+      el('div',{class:'macros'},
+        el('div',{class:'mac'},el('b',{text:num(r.protein_g)+'غ'}),el('span',{text:'بروتين'})),
+        el('div',{class:'mac'},el('b',{text:num(r.carbs_g)+'غ'}),el('span',{text:'كربوهيدرات'})),
+        el('div',{class:'mac'},el('b',{text:num(r.fat_g)+'غ'}),el('span',{text:'دهون'}))),
+      miss.length?el('div',{class:'miss',text:'🛒 ينقصك: '+miss.join('، ')}):null
+    ),
+    el('details',null,el('summary',{text:'🥄 المقادير'}),
+      el('div',{class:'dbody'},el('ul',null,...(r.ingredients||[]).map(x=>el('li',{text:x}))))),
+    el('details',null,el('summary',{text:'👨‍🍳 طريقة العمل'}),
+      el('div',{class:'dbody'},el('ol',null,...(r.steps||[]).map(x=>el('li',{text:String(x).replace(/^\s*\d+[\.\-\)]\s*/,'')}))),
+        r.tip?el('div',{class:'tip',text:'💡 '+r.tip}):null)),
+    el('div',{class:'ract'},
+      el('a',{href:'https://www.google.com/search?q='+q,target:'_blank',rel:'noopener',text:'🔎 جوجل'}),
+      el('a',{href:'https://www.youtube.com/results?search_query='+q,target:'_blank',rel:'noopener',text:'▶️ يوتيوب'}),
+      favBtn)
+  );
+}
+function renderRecipes(box,list){
+  box.textContent='';
+  if(!list.length){box.append(el('p',{class:'empty',text:'لم أجد وصفات مناسبة، أضف مكوّنات أكثر.'}));return;}
+  list.forEach(r=>box.append(recipeCard(r)));
+}
+function renderFavs(){
+  const v=$('favView');v.textContent='';
+  if(!favs.length){v.append(el('div',{class:'card'},el('p',{class:'empty',text:'لا توجد وصفات محفوظة بعد. اضغط «احفظ» على أي وصفة.'})));return;}
+  favs.forEach(r=>v.append(recipeCard(r)));
+}
+function updateFavCount(){$('favCount').textContent=favs.length?`(${favs.length})`:''}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  const tab=t.dataset.tab;
+  $('mainView').classList.toggle('hidden',tab!=='main');
+  $('favView').classList.toggle('hidden',tab!=='fav');
+  $('setView').classList.toggle('hidden',tab!=='set');
+  if(tab==='fav')renderFavs();
+  if(tab==='set')fillSettings();
+  window.scrollTo(0,0);
+});
+
+/* ---------- settings ---------- */
+function fillSettings(){
+  $('sProvider').value=settings.provider;$('sKey').value=settings.key;
+  $('sGModel').value=settings.gModel;$('sCModel').value=settings.cModel;$('sSearch').checked=settings.search;
+  provRows();$('setStatus').textContent='';
+}
+function provRows(){const g=$('sProvider').value==='gemini';$('gModelRow').classList.toggle('hidden',!g);$('cModelRow').classList.toggle('hidden',g);}
+$('sProvider').onchange=provRows;
+$('sSave').onclick=()=>{
+  settings={provider:$('sProvider').value,key:$('sKey').value.trim(),gModel:$('sGModel').value.trim()||'gemini-flash-latest',
+    cModel:$('sCModel').value.trim()||'claude-sonnet-5-5',search:$('sSearch').checked};
+  save('fc_settings',settings);refresh();
+  const b=$('setStatus');b.textContent='';b.append(el('div',{class:'tip',text:'✅ تم الحفظ'}));
+};
+
+/* ---------- refresh ---------- */
+function refresh(){
+  const th=$('thumbs');th.textContent='';
+  photos.forEach((p,i)=>th.append(el('div',{class:'thumb'},el('img',{src:p.url,alt:''}),
+    el('button',{text:'×','aria-label':'حذف',onclick:()=>{URL.revokeObjectURL(p.url);photos.splice(i,1);refresh()}}))));
+  const ch=$('chips');ch.textContent='';
+  ingredients.forEach((g,i)=>ch.append(el('span',{class:'chip'},g.name,g.qty?el('small',{text:g.qty}):null,
+    el('button',{text:'×','aria-label':'حذف',onclick:()=>{ingredients.splice(i,1);save('fc_ings',ingredients);refresh()}}))));
+  $('chipsEmpty').classList.toggle('hidden',ingredients.length>0);
+  $('detectBtn').disabled=!photos.length;
+  $('suggestBtn').disabled=!ingredients.length;
+  $('keyWarn').classList.toggle('hidden',hasKey());
+  updateFavCount();
+}
+refresh();
+</script>
+</body>
+</html>

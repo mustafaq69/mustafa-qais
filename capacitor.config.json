@@ -1,0 +1,6 @@
+{
+  "appId": "com.fridgechef.app",
+  "appName": "شيف الثلاجة",
+  "webDir": "www",
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}
